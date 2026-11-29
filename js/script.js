@@ -1643,6 +1643,14 @@ document.addEventListener("DOMContentLoaded", function () {
             url: "pablo-martin.html",
             keywords:
                 "pablo martin martín artist painting paintings"
+        },
+
+        {
+            title: "Kelly Malkin",
+            type: "Artist",
+            url: "kelly-malkin.html",
+            keywords:
+                "kelly malkin artist painting paintings oil for lili'o lilio lillio hawaii"
         }
 
     ];
