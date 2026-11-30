@@ -316,3 +316,8 @@
 .site-footer h4 {
     margin-bottom: 9px;
 }
+
+/* Homepage exhibition — wide EQUILIBRIUM banner: no fixed-height letterbox on tablets */
+.exhibition-image img.exhibition-banner {
+    height: auto;
+}
