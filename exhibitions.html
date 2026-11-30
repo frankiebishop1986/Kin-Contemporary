@@ -12,7 +12,7 @@
 
     <meta
         name="description"
-        content="EQUILIBRIUM — Alfonso Borghi. Inaugural Australian exhibition, presented by KIN Contemporary. Exhibition details coming soon."
+        content="EQUILIBRIUM — Alfonso Borghi. Inaugural Australian exhibition, presented by KIN Contemporary. Online from 3 December 2026 to 31 January 2027."
     >
 
     <title>EQUILIBRIUM | Alfonso Borghi | KIN Contemporary</title>
@@ -49,6 +49,29 @@
         rel="stylesheet"
         href="css/exhibitions.css?v=4"
     >
+
+    <!-- Flodesk form loader: include once per page -->
+    <script>
+      (function(w, d, t, h, s, n) {
+        w.FlodeskObject = n;
+        var fn = function() {
+          (w[n].q = w[n].q || []).push(arguments);
+        };
+        w[n] = w[n] || fn;
+        var f = d.getElementsByTagName(t)[0];
+        var v = '?v=' + Math.floor(new Date().getTime() / (120 * 1000)) * 60;
+        var sm = d.createElement(t);
+        sm.async = true;
+        sm.type = 'module';
+        sm.src = h + s + '.mjs' + v;
+        f.parentNode.insertBefore(sm, f);
+        var sn = d.createElement(t);
+        sn.async = true;
+        sn.noModule = true;
+        sn.src = h + s + '.js' + v;
+        f.parentNode.insertBefore(sn, f);
+      })(window, document, 'script', 'https://assets.flodesk.com', '/universal', 'fd');
+    </script>
 
 </head>
 
@@ -117,8 +140,12 @@
 
             <!-- STATUS -->
 
-            <p class="drift-status">
-                EXHIBITION DETAILS COMING SOON
+            <p class="drift-status" data-show-before-open>
+                OPENS 3 DECEMBER 2026 &middot; ONLINE
+            </p>
+
+            <p class="drift-status" data-show-after-open style="display:none">
+                NOW SHOWING ONLINE &middot; UNTIL 31 JANUARY 2027
             </p>
 
 
@@ -126,10 +153,23 @@
             <!-- REQUEST INFORMATION -->
 
             <a
+                data-show-before-open
                 class="drift-button"
                 href="mailto:info@kincontemporary.com?subject=EQUILIBRIUM%20%E2%80%94%20Alfonso%20Borghi%20%E2%80%94%20Request%20Information"
             >
                 REQUEST INFORMATION
+            </a>
+
+            <a
+                data-show-after-open
+                data-open-catalogue
+                style="display:none"
+                class="drift-button"
+                href="catalogues/alfonso-borghi-equilibrium.pdf"
+                target="_blank"
+                rel="noopener"
+            >
+                DOWNLOAD CATALOGUE
             </a>
 
 
@@ -137,6 +177,55 @@
 
     </main>
 
+
+
+    <!-- EQUILIBRIUM catalogue: email gate (Flodesk form "EQUILIBRIUM catalogue (Alfonso Borghi)" → segment Alfonso Borghi, then redirects to the PDF) -->
+    <style>
+        .catalogue-dialog { margin: auto; border: 0; padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: #fff; color: #111; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+        .catalogue-dialog::backdrop { background: rgba(0,0,0,.55); }
+        .catalogue-dialog-inner { position: relative; padding: 44px 28px 28px; }
+        .catalogue-dialog-close { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: #111; padding: 6px; }
+        .catalogue-dialog-note { margin: 18px 0 0; font-size: 12px; color: #777; text-align: center; letter-spacing: .02em; }
+    </style>
+    <dialog class="catalogue-dialog" id="catalogue-dialog" aria-label="Download the EQUILIBRIUM catalogue">
+        <div class="catalogue-dialog-inner">
+            <button type="button" class="catalogue-dialog-close" aria-label="Close" data-close-catalogue>&times;</button>
+            <div id="fd-form-6b0d4aad2be3a5c48e44bf0c"></div>
+            <p class="catalogue-dialog-note">After you submit, the catalogue opens straight away.</p>
+        </div>
+    </dialog>
+    <script>
+    (function () {
+        var dlg = document.getElementById('catalogue-dialog');
+        var loaded = false;
+        document.querySelectorAll('[data-open-catalogue]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                if (!dlg || typeof dlg.showModal !== 'function' || typeof window.fd !== 'function') return; // fall back to the plain link
+                e.preventDefault();
+                if (!loaded) {
+                    window.fd('form', { formId: '6b0d4aad2be3a5c48e44bf0c', containerEl: '#fd-form-6b0d4aad2be3a5c48e44bf0c' });
+                    loaded = true;
+                }
+                dlg.showModal();
+            });
+        });
+        if (dlg) {
+            dlg.querySelector('[data-close-catalogue]').addEventListener('click', function () { dlg.close(); });
+            dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+        }
+    })();
+    </script>
+
+    <!-- EQUILIBRIUM opens 3 Dec 2026 (Sydney time): swaps "before" and "after" content automatically -->
+    <script>
+    (function () {
+        var opens = Date.UTC(2026, 11, 2, 13, 0, 0); // 3 Dec 2026 00:00 AEDT
+        if (Date.now() >= opens || /[?&]preview=open\b/.test(location.search)) {
+            document.querySelectorAll('[data-show-before-open]').forEach(function (el) { el.style.display = 'none'; });
+            document.querySelectorAll('[data-show-after-open]').forEach(function (el) { el.style.display = ''; });
+        }
+    })();
+    </script>
 </body>
 
 </html>
