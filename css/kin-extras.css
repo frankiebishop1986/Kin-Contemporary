@@ -321,3 +321,50 @@
 .exhibition-image img.exhibition-banner {
     height: auto;
 }
+
+/* Alfonso Borghi artist page: exhibition + catalogue buttons under the statement */
+.artist-page-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 36px;
+}
+.artist-cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 300px;
+    padding: 18px 30px;
+    background: #111;
+    border: 1px solid #111;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background .3s ease, color .3s ease, transform .3s ease;
+}
+.artist-cta-button:hover { background: transparent; color: #111; transform: translateY(-2px); }
+.artist-cta-button-secondary { background: transparent; color: #111; }
+.artist-cta-button-secondary:hover { background: #111; color: #fff; }
+@media (max-width: 900px) {
+    .artist-page-cta { align-items: stretch; margin-top: 28px; }
+    .artist-cta-button { min-width: 0; width: 100%; padding: 20px 16px; }
+}
+.artist-page-cta-section {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 40px;
+}
+.artist-page-cta-section .artist-page-cta {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0;
+}
+@media (max-width: 900px) {
+    .artist-page-cta-section { padding: 28px 20px 8px; margin-bottom: 20px; }
+    .artist-page-cta-section .artist-page-cta { flex-direction: column; align-items: stretch; }
+}

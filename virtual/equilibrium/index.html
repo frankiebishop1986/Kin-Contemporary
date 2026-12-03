@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>EQUILIBRIUM – Alfonso Borghi | Virtual Exhibition | Kin Contemporary</title>
+<meta name="description" content="Walk through EQUILIBRIUM, the first Australian exhibition of Italian master Alfonso Borghi, in Kin Contemporary's virtual gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#111; --paper:#fff; --muted:#6b6b6b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#f4f2ee; font-family:Montserrat, system-ui, sans-serif; color:var(--ink); -webkit-tap-highlight-color:transparent; }
+  canvas { display:block; touch-action:none; }
+  #top { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:16px 20px; pointer-events:none; z-index:5; }
+  #top img { height:34px; pointer-events:auto; }
+  #top .show { text-align:right; font-size:11px; letter-spacing:.18em; line-height:1.5; }
+  #top .show b { display:block; font-size:15px; letter-spacing:.24em; font-weight:700; }
+  #hint { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:rgba(255,255,255,.92); padding:10px 16px; font-size:12px; letter-spacing:.04em; border-radius:2px; box-shadow:0 2px 14px rgba(0,0,0,.08); z-index:5; transition:opacity .6s; white-space:nowrap; }
+  #tourbar { position:fixed; right:20px; bottom:20px; display:flex; gap:8px; z-index:6; }
+  button { font-family:inherit; cursor:pointer; }
+  .btn { background:var(--ink); color:#fff; border:0; padding:11px 16px; font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; border-radius:2px; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--ink); }
+  #card { position:fixed; left:20px; bottom:20px; width:340px; max-width:calc(100vw - 40px); background:#fff; padding:22px 22px 18px; box-shadow:0 10px 40px rgba(0,0,0,.14); z-index:7; transform:translateY(16px); opacity:0; pointer-events:none; transition:all .35s ease; }
+  #card.on { transform:none; opacity:1; pointer-events:auto; }
+  #card .artist { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+  #card h2 { margin:6px 0 10px; font-size:20px; font-weight:600; line-height:1.25; }
+  #card p { margin:0 0 4px; font-size:13px; color:#333; }
+  #card .row { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  #card .row a { text-decoration:none; }
+  #card .nav { position:absolute; top:14px; right:12px; display:flex; gap:4px; }
+  #card .nav button { width:30px; height:30px; border:1px solid #ddd; background:#fff; font-size:14px; border-radius:2px; }
+  #card .close { position:absolute; top:-12px; right:-12px; width:28px; height:28px; border-radius:50%; border:0; background:var(--ink); color:#fff; font-size:14px; }
+  #loader { position:fixed; inset:0; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:20; transition:opacity .8s; }
+  #loader img { height:60px; margin-bottom:28px; }
+  #loader .t { font-size:12px; letter-spacing:.3em; text-align:center; }
+  #loader .t b { display:block; text-align:center; font-size:26px; letter-spacing:.3em; margin:8px 0 4px; }
+  #loader .bar { width:180px; height:2px; background:#eee; margin-top:28px; }
+  #loader .bar i { display:block; height:100%; width:0; background:var(--ink); transition:width .2s; }
+  #enter { margin-top:26px; opacity:0; pointer-events:none; transition:opacity .4s; }
+  #enter.on { opacity:1; pointer-events:auto; }
+  @media (max-width:640px){
+    #top { padding:12px 16px; } #top img { height:26px; } #top .show b { font-size:12px; } #top .show { font-size:9px; }
+    #card { left:16px; right:16px; bottom:16px; width:auto; padding:18px; }
+    #tourbar { right:16px; bottom:16px; }
+    #hint { bottom:76px; font-size:11px; }
+    body.carded #tourbar { display:none; }
+  }
+</style>
+</head>
+<body>
+<div id="loader">
+  <img src="kin-logo.png" alt="Kin Contemporary">
+  <div class="t">ALFONSO BORGHI<b>EQUILIBRIUM</b></div>
+  <div class="bar"><i id="prog"></i></div>
+  <button id="enter" class="btn">Enter the gallery</button>
+</div>
+
+<div id="top">
+  <a href="../../index.html"><img src="kin-logo.png" alt="Kin Contemporary"></a>
+  <div class="show"><b>EQUILIBRIUM</b>ALFONSO BORGHI · VIRTUAL EXHIBITION</div>
+</div>
+<div id="hint">Drag to look around · Click the floor to walk · Click a painting to view it</div>
+<div id="tourbar"><button class="btn" id="tourBtn">Start tour</button></div>
+
+<div id="card">
+  <button class="close" id="cClose" aria-label="Close">×</button>
+  <div class="nav"><button id="cPrev" aria-label="Previous">‹</button><button id="cNext" aria-label="Next">›</button></div>
+  <div class="artist">Alfonso Borghi</div>
+  <h2 id="cTitle"></h2>
+  <p id="cMeta"></p>
+  <p id="cSize"></p>
+  <p id="cPrice" style="font-weight:600;margin-top:6px"></p>
+  <div class="row">
+    <a id="cArtsy"><span class="btn">View artwork</span></a>
+    <a id="cEnq"><span class="btn ghost">Enquire</span></a>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// make sure Montserrat is loaded before any canvas text (wall title, labels) is drawn
+await Promise.race([Promise.all(['400','500','600','700'].map(w => document.fonts.load(w + ' 40px Montserrat'))), new Promise(r => setTimeout(r, 4000))]);
+
+// ---------- artworks (w,h in metres, wall: N/E/S/W, x = position along wall from its left end as seen facing it) ----------
+const ART = [
+  { f:'in-green.jpg', t:'In green, time returns', w:.80, h:1.00, size:'100 × 80 cm', wall:'S', x:5.25, slug:'in-green-time-returns' },
+  { f:'light-beyond-time.jpg', t:'Light beyond time', w:.50, h:.70, size:'70 × 50 cm', wall:'N', x:1.55, slug:'light-beyond-time' },
+  { f:'within-the-white-silence.jpg', t:'Within the white silence', w:.50, h:.70, size:'70 × 50 cm', wall:'N', x:5.8, slug:'within-the-white-silence' },
+  { f:'red-tells-a-story.jpg', t:'Red tells a story', w:.50, h:.70, size:'70 × 50 cm', wall:'E', x:1.8, slug:'red-tells-a-story' },
+  { f:'temptations.jpg', t:'Temptations', w:.50, h:.70, size:'70 × 50 cm', wall:'E', x:3.75, slug:'temptations' },
+  { f:'the-song-of-the-sun.jpg', t:'The song of the sun', w:.50, h:.70, size:'70 × 50 cm', wall:'E', x:5.7, slug:'the-song-of-the-sun' },
+  { f:'the-city-lights-up-in-gold.jpg', t:'The city lights up in gold', w:1.00, h:.80, size:'80 × 100 cm', wall:'N', x:3.675, slug:'the-city-lights-up-in-gold' },
+  { f:'voices-of-the-night.jpg', t:'Voices of the night', w:.50, h:.70, size:'70 × 50 cm', wall:'W', x:1.8, slug:'voices-of-the-night' },
+  { f:'the-carriageway.jpg', t:'The carriageway', w:.50, h:.70, size:'70 × 50 cm', wall:'W', x:3.75, slug:'the-carriageway' },
+  { f:'reflections-on-the-canal.jpg', t:'Reflections on the canal', w:.50, h:.70, size:'70 × 50 cm', wall:'W', x:5.7, slug:'reflections-on-the-canal' },
+];
+// tour order (walk clockwise from the title wall)
+const TOUR = [0,7,8,9,1,6,2,3,4,5];
+
+const W = 7.35, D = 7.5, H = 5.0, WH = 3.4, TRACK = 3.95, EYE = 1.6, CENTRE = 1.55;
+
+// ---------- renderer / scene ----------
+// ?record=<port> renders a fixed walkthrough frame by frame and posts the frames to a local helper (used to make the Artsy video)
+const REC = new URLSearchParams(location.search).get('record');
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer: !!REC });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x161514);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 74 : 62, innerWidth/innerHeight, 0.05, 60);
+
+const manager = new THREE.LoadingManager();
+const loader = new THREE.TextureLoader(manager);
+manager.onProgress = (u, a, b) => { const pr = document.getElementById('prog'); if (pr) pr.style.width = (a/b*100)+'%'; };
+let texturesReady = false;
+manager.onLoad = () => { texturesReady = true; document.getElementById('enter')?.classList.add('on'); };
+
+// ---------- procedural textures ----------
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const concrete = canvasTex(2048, 2048, (g, w, h) => {
+  g.fillStyle = '#a19c94'; g.fillRect(0, 0, w, h);
+  // large mottled patches
+  for (let i = 0; i < 160; i++) { const x = Math.random()*w, y = Math.random()*h, r = 80+Math.random()*420; const gr = g.createRadialGradient(x,y,0,x,y,r); const d = Math.random()<.55; gr.addColorStop(0, d?`rgba(105,100,93,${.08+Math.random()*.16})`:`rgba(205,201,194,${.08+Math.random()*.14})`); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,w,h); }
+  // fine aggregate
+  for (let i = 0; i < 220000; i++) { const v = 120 + Math.random()*110|0; g.fillStyle = `rgba(${v},${v-3},${v-8},${Math.random()*.2})`; const s = Math.random()*2.4; g.fillRect(Math.random()*w, Math.random()*h, s, s); }
+  // dark stains & spots
+  for (let i = 0; i < 22; i++) { const x = Math.random()*w, y = Math.random()*h, r = 5+Math.random()*22; const gr = g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(70,66,60,${.12+Math.random()*.18})`); gr.addColorStop(1,'rgba(60,57,52,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x,y,r,r*(.4+Math.random()*.6),Math.random()*3,0,7); g.fill(); }
+  // scuffs and hairline cracks
+  g.lineCap = 'round';
+  for (let i = 0; i < 120; i++) { let x = Math.random()*w, y = Math.random()*h; g.strokeStyle = `rgba(55,52,48,${.12+Math.random()*.25})`; g.lineWidth = .6+Math.random()*1.6; g.beginPath(); g.moveTo(x,y); const n = 2+Math.random()*5|0, a0 = Math.random()*6.3; for (let k = 0; k < n; k++) { x += Math.cos(a0+(Math.random()-.5))*(10+Math.random()*40); y += Math.sin(a0+(Math.random()-.5))*(10+Math.random()*40); g.lineTo(x,y); } g.stroke(); }
+  g.strokeStyle = 'rgba(80,76,70,.22)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h/2); g.lineTo(w, h/2); g.stroke();
+}, [W/7, D/7]);
+const pool = canvasTex(256, 256, (g, w, h) => {
+  const gr = g.createRadialGradient(w/2, h*.38, 0, w/2, h*.45, w*.5);
+  gr.addColorStop(0, 'rgba(255,244,225,.55)'); gr.addColorStop(.55, 'rgba(255,240,215,.18)'); gr.addColorStop(1, 'rgba(255,240,215,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const shadowTex = canvasTex(256, 256, (g, w, h) => {
+  const gr = g.createRadialGradient(w/2, h/2, w*.28, w/2, h/2, w*.5);
+  gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+// ---------- room ----------
+const wallMat = new THREE.MeshStandardMaterial({ color:0xeeece7, roughness:.92 });
+const floorMat = new THREE.MeshStandardMaterial({ map:concrete, roughness:.38, metalness:0 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+floor.rotation.x = -Math.PI/2; floor.position.set(W/2, 0, D/2); floor.name = 'floor'; scene.add(floor);
+
+// open industrial ceiling: black-painted deck, joists and beams
+const darkMat = new THREE.MeshStandardMaterial({ color:0x151412, roughness:.85 });
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W + 2, D + 2), darkMat);
+ceil.rotation.x = Math.PI/2; ceil.position.set(W/2, H, D/2); scene.add(ceil);
+{
+  const jg = new THREE.BoxGeometry(.07, .24, D), n = Math.floor(W / .5);
+  const joists = new THREE.InstancedMesh(jg, new THREE.MeshStandardMaterial({ color:0x1d1b18, roughness:.8 }), n);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { m4.makeTranslation(.25 + i * .5, H - .12, D/2); joists.setMatrixAt(i, m4); }
+  scene.add(joists);
+  for (const bz of [D*.2, D*.5, D*.8]) { const beam = new THREE.Mesh(new THREE.BoxGeometry(W, .36, .22), new THREE.MeshStandardMaterial({ color:0x24211d, roughness:.75 })); beam.position.set(W/2, H - .42, bz); scene.add(beam); }
+}
+// walls: white gallery partitions up to WH, dark masonry above (as thin boxes so they read solid) + skirting
+const walls = { N:{ len:W }, S:{ len:W }, E:{ len:D }, W:{ len:D } };
+const upperMat = new THREE.MeshStandardMaterial({ color:0x2b2926, roughness:.95 });
+function addWall(name, len, pos, rotY) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, WH, .2), wallMat);
+  m.position.set(pos.x, WH/2, pos.z); m.rotation.y = rotY; m.name = 'wall'; scene.add(m);
+  const sk = new THREE.Mesh(new THREE.BoxGeometry(len, .08, .02), new THREE.MeshStandardMaterial({ color:0xdedbd5, roughness:.8 }));
+  sk.position.set(0, -WH/2 + .04, .11); m.add(sk);
+  const up = new THREE.Mesh(new THREE.BoxGeometry(len + .4, H - WH, .2), upperMat);
+  up.position.set(pos.x, WH + (H - WH)/2, pos.z); up.rotation.y = rotY; scene.add(up);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(len, .02, .2), new THREE.MeshStandardMaterial({ color:0xd9d6d0, roughness:.9 }));
+  cap.position.set(pos.x, WH + .01, pos.z); cap.rotation.y = rotY; scene.add(cap);
+}
+addWall('N', W, new THREE.Vector3(W/2, 0, -.1), 0);
+addWall('S', W, new THREE.Vector3(W/2, 0, D+.1), Math.PI);
+addWall('E', D, new THREE.Vector3(W+.1, 0, D/2), -Math.PI/2);
+addWall('W', D, new THREE.Vector3(-.1, 0, D/2), Math.PI/2);
+
+// wall frames: origin at left end (as seen facing the wall), normal pointing into the room
+function wallFrame(wall) {
+  switch (wall) {
+    case 'N': return { o:new THREE.Vector3(0,0,0),   u:new THREE.Vector3(1,0,0),  n:new THREE.Vector3(0,0,1),  rot:0 };
+    case 'E': return { o:new THREE.Vector3(W,0,0),   u:new THREE.Vector3(0,0,1),  n:new THREE.Vector3(-1,0,0), rot:-Math.PI/2 };
+    case 'S': return { o:new THREE.Vector3(W,0,D),   u:new THREE.Vector3(-1,0,0), n:new THREE.Vector3(0,0,-1), rot:Math.PI };
+    case 'W': return { o:new THREE.Vector3(0,0,D),   u:new THREE.Vector3(0,0,-1), n:new THREE.Vector3(1,0,0),  rot:Math.PI/2 };
+  }
+}
+
+// title vinyl on the south wall (left of the big painting)
+const titleTex = canvasTex(2048, 1024, (g, w, h) => {
+  g.clearRect(0,0,w,h); g.fillStyle = '#151515'; g.textAlign = 'left';
+  g.font = '500 54px Montserrat'; g.letterSpacing = '22px'; g.fillText('ALFONSO BORGHI', 40, 300);
+  g.font = '700 190px Montserrat'; g.letterSpacing = '30px'; g.fillText('EQUILIBRIUM', 30, 520);
+  g.font = '500 40px Montserrat'; g.letterSpacing = '12px'; g.fillStyle = '#555';
+  g.fillText('INAUGURAL AUSTRALIAN EXHIBITION', 40, 640);
+  g.fillText('KIN CONTEMPORARY', 40, 720);
+});
+let titleMesh;
+function addTitle() {
+  const fr = wallFrame('S');
+  titleMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.5), new THREE.MeshBasicMaterial({ map:titleTex, transparent:true, toneMapped:false }));
+  titleMesh.position.copy(fr.o).addScaledVector(fr.u, 2.05).addScaledVector(fr.n, .006); titleMesh.position.y = 1.7;
+  titleMesh.rotation.y = fr.rot; scene.add(titleMesh);
+}
+
+// bench
+const benchMat = new THREE.MeshStandardMaterial({ color:0x1b1a19, roughness:.45, metalness:.6 });
+const bench = new THREE.Group();
+// solid oak slab with procedural grain (long flowing lines, growth rings, pores, medullary flecks)
+function woodTexture(seed) {
+  let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  return canvasTex(2048, 512, (g, w, h) => {
+    g.fillStyle = '#b48a5e'; g.fillRect(0, 0, w, h);
+    // broad colour variation along the board
+    for (let i = 0; i < 18; i++) { const y = rnd()*h, hh = 40 + rnd()*160; const gr = g.createLinearGradient(0, y - hh, 0, y + hh); const c = rnd() < .5 ? '120,82,48' : '205,165,118'; gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(.5, `rgba(${c},${.12 + rnd()*.18})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    // growth-ring grain lines
+    for (let i = 0; i < 140; i++) {
+      const y0 = rnd()*h, amp = 4 + rnd()*22, freq = .0015 + rnd()*.004, ph = rnd()*6.28, dark = rnd() < .7;
+      g.strokeStyle = dark ? `rgba(92,58,30,${.10 + rnd()*.30})` : `rgba(226,190,140,${.08 + rnd()*.18})`;
+      g.lineWidth = .6 + rnd()*2.6; g.beginPath();
+      for (let x = 0; x <= w; x += 8) { const y = y0 + Math.sin(x*freq + ph)*amp + Math.sin(x*freq*3.1 + ph*2)*amp*.25; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+    // a cathedral figure (arched rings) like flat-sawn oak
+    for (let k = 0; k < 2; k++) {
+      const cx = w*(.25 + k*.5) + (rnd()-.5)*200, cy = h*(.3 + rnd()*.4);
+      for (let i = 0; i < 16; i++) { g.strokeStyle = `rgba(95,60,32,${.10 + rnd()*.18})`; g.lineWidth = 1 + rnd()*2; g.beginPath(); g.ellipse(cx, cy, 120 + i*38, 14 + i*9, 0, 0, Math.PI*2); g.stroke(); }
+    }
+    // open pores
+    for (let i = 0; i < 14000; i++) { g.fillStyle = `rgba(70,44,22,${.15 + rnd()*.35})`; g.fillRect(rnd()*w, rnd()*h, 2 + rnd()*7, .8); }
+    // ray flecks
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(232,200,150,${.15 + rnd()*.25})`; g.fillRect(rnd()*w, rnd()*h, 6 + rnd()*26, 1.5 + rnd()*2); }
+  });
+}
+const oakTop = woodTexture(7), oakEdge = woodTexture(19);
+oakEdge.repeat.set(1, .12);
+const oakMat = new THREE.MeshStandardMaterial({ map:oakTop, roughness:.48, metalness:0 });
+const oakEdgeMat = new THREE.MeshStandardMaterial({ map:oakEdge, roughness:.5, color:0xe8dccb });
+const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, .065, .46), [oakEdgeMat, oakEdgeMat, oakMat, oakMat, oakEdgeMat, oakEdgeMat]);
+top.position.y = .44; bench.add(top);
+for (const bx of [-.72, .72]) {
+  const leg = new THREE.Group(); leg.position.x = bx;
+  for (const lz of [-.19, .19]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.04, .41, .04), benchMat); post.position.set(0, .205, lz); leg.add(post); }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .42), benchMat); rail.position.y = .39; leg.add(rail);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(.04, .02, .42), benchMat); foot.position.y = .01; leg.add(foot);
+  bench.add(leg);
+}
+bench.position.set(W/2, 0, D/2); scene.add(bench);
+const benchShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), new THREE.MeshBasicMaterial({ map:shadowTex, transparent:true, depthWrite:false }));
+benchShadow.rotation.x = -Math.PI/2; benchShadow.position.set(W/2, .002, D/2); scene.add(benchShadow);
+
+// lights
+scene.add(new THREE.HemisphereLight(0xfffaf2, 0xbcb5a9, .78));
+const sun = new THREE.DirectionalLight(0xfff6ea, .22); sun.position.set(4, 3, 6); scene.add(sun);
+const sun2 = new THREE.DirectionalLight(0xfff6ea, .38); sun2.position.set(-4, 3, -6); scene.add(sun2);
+
+// suspended track-light rails, one parallel to each wall
+const metal = new THREE.MeshStandardMaterial({ color:0xc4c7ca, roughness:.4, metalness:.45 });
+const lens = new THREE.MeshBasicMaterial({ color:0xfff4e0, toneMapped:false });
+const wireMat = new THREE.MeshBasicMaterial({ color:0x8a8a8a });
+const canGeo = new THREE.CylinderGeometry(.055, .065, .17, 20, 1, true).rotateX(Math.PI/2);
+const backGeo = new THREE.CircleGeometry(.055, 20).rotateY(Math.PI).translate(0, 0, -.085);
+const lensGeo = new THREE.CircleGeometry(.05, 20).translate(0, 0, .08);
+const yokeGeo = new THREE.BoxGeometry(.012, .13, .012);
+const RAIL_OFF = 1.45;
+function railFrame(wall) { const fr = wallFrame(wall); return { fr, len: wall === 'N' || wall === 'S' ? W : D }; }
+function addHead(p, aim) {
+  const g = new THREE.Group(); g.position.copy(p);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .1), metal); stem.position.y = -.05; g.add(stem);
+  const can = new THREE.Group(); can.position.y = -.14;
+  can.add(new THREE.Mesh(canGeo, metal), new THREE.Mesh(backGeo, metal), new THREE.Mesh(lensGeo, lens));
+  for (const sx of [-.07, .07]) { const y = new THREE.Mesh(yokeGeo, metal); y.position.set(sx, .05, 0); g.add(y); }
+  g.add(can); scene.add(g);
+  can.lookAt(aim);
+  return can.getWorldPosition(new THREE.Vector3());
+}
+const railAims = { N:[], E:[], S:[], W:[] };
+function buildRails() {
+  for (const wall of ['N','E','S','W']) {
+    const { fr, len } = railFrame(wall);
+    const start = 1.0, end = len - 1.0;
+    const mid = fr.o.clone().addScaledVector(fr.u, (start + end)/2).addScaledVector(fr.n, RAIL_OFF); mid.y = TRACK;
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(end - start, .035, .05), metal);
+    rail.position.copy(mid); rail.rotation.y = fr.rot; scene.add(rail);
+    for (const t of [start + .3, end - .3]) {
+      const wp = fr.o.clone().addScaledVector(fr.u, t).addScaledVector(fr.n, RAIL_OFF);
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, H - TRACK - .24), wireMat);
+      wire.position.set(wp.x, TRACK + (H - TRACK - .24)/2, wp.z); scene.add(wire);
+    }
+    // filler heads washing the wall between artworks
+    const used = railAims[wall].map(a => a.x);
+    for (let t = start + .35; t < end - .2; t += .95) {
+      if (used.some(x => Math.abs(x - t) < .55)) continue;
+      const p = fr.o.clone().addScaledVector(fr.u, t).addScaledVector(fr.n, RAIL_OFF); p.y = TRACK;
+      const aim = fr.o.clone().addScaledVector(fr.u, t + (Math.random()-.5)*.6); aim.y = 1.4 + Math.random()*.6;
+      addHead(p, aim);
+    }
+  }
+}
+// ventilation ducts along the side walls, above the partitions
+for (const dx of [.55, W - .55]) {
+  const duct = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, D + .4, 28).rotateX(Math.PI/2), new THREE.MeshStandardMaterial({ color:0x9a9da1, roughness:.5, metalness:.35 }));
+  duct.position.set(dx, H - .75, D/2); scene.add(duct);
+  for (let z = .6; z < D; z += 1.2) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.245, .012, 6, 28), metal); ring.position.set(dx, H - .75, z); scene.add(ring); }
+}
+{ const vent = new THREE.Mesh(new THREE.BoxGeometry(.5, .45, .9), new THREE.MeshStandardMaterial({ color:0x55585c, roughness:.6, metalness:.6 })); vent.position.set(W - .55, H - 1.2, D*.3); scene.add(vent); }
+
+// ---------- paintings ----------
+const paintings = [];
+const sideMat = new THREE.MeshStandardMaterial({ color:0x161514, roughness:.6 });
+ART.forEach((a, i) => {
+  const tex = loader.load('img/' + a.f); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const front = new THREE.MeshStandardMaterial({ map:tex, roughness:.62 });
+  const geo = new THREE.BoxGeometry(a.w, a.h, .045);
+  const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, front, sideMat]);
+  const fr = wallFrame(a.wall);
+  mesh.position.copy(fr.o).addScaledVector(fr.u, a.x).addScaledVector(fr.n, .0225 + .01);
+  mesh.position.y = CENTRE; mesh.rotation.y = fr.rot; mesh.userData.i = i;
+  scene.add(mesh); paintings.push(mesh);
+  // soft wall shadow
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(a.w*1.35, a.h*1.35), new THREE.MeshBasicMaterial({ map:shadowTex, transparent:true, depthWrite:false, opacity:.55 }));
+  sh.position.copy(mesh.position).addScaledVector(fr.n, -.03); sh.position.y -= .03; sh.rotation.y = fr.rot; scene.add(sh);
+  // light pool on the wall
+  const lp = new THREE.Mesh(new THREE.PlaneGeometry(a.w*3.2, a.h*2.6+.6), new THREE.MeshBasicMaterial({ map:pool, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.22 }));
+  lp.position.copy(mesh.position).addScaledVector(fr.n, .004); lp.position.y += .18; lp.rotation.y = fr.rot; scene.add(lp);
+  // spotlight (no shadows: cheap on phones)
+  const hp = fr.o.clone().addScaledVector(fr.u, a.x).addScaledVector(fr.n, RAIL_OFF); hp.y = TRACK;
+  railAims[a.wall].push({ x:a.x });
+  const lensPos = addHead(hp, mesh.position);
+  const sp = new THREE.SpotLight(0xfff1dc, 3.6, 6, .34, .85, 1.6);
+  sp.position.copy(lensPos); sp.target = mesh; scene.add(sp);
+  // caption label
+  const lab = canvasTex(512, 160, (g, w, h) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#111'; g.font = '600 30px Montserrat'; g.fillText(a.t, 24, 52);
+    g.fillStyle = '#555'; g.font = '400 22px Montserrat'; g.fillText('Alfonso Borghi, 2026', 24, 90);
+    g.fillText('Oil and mixed media on canvas · ' + a.size, 24, 124);
+  });
+  const lm = new THREE.Mesh(new THREE.PlaneGeometry(.32, .1), new THREE.MeshBasicMaterial({ map:lab, toneMapped:false }));
+  lm.position.copy(fr.o).addScaledVector(fr.u, a.x + a.w/2 + .28).addScaledVector(fr.n, .004); lm.position.y = 1.25;
+  lm.rotation.y = fr.rot; lm.userData.i = i; scene.add(lm); paintings.push(lm);
+});
+buildRails();
+addTitle();
+
+// ---------- camera control ----------
+let yaw = 0, pitch = -0.02;
+const pos = new THREE.Vector3(W/2 - .6, EYE, .9);
+let target = null;          // {p:Vector3, yaw, pitch}
+yaw = Math.PI - .25;        // look at the title wall and the main painting
+// preview helper: ?view=x,z,yawDegrees
+{ const v = new URLSearchParams(location.search).get('view'); if (v) { const [vx, vz, vy] = v.split(',').map(Number); pos.set(vx, EYE, vz); yaw = THREE.MathUtils.degToRad(vy); } }
+function clampPos(p) {
+  p.x = THREE.MathUtils.clamp(p.x, .6, W - .6);
+  p.z = THREE.MathUtils.clamp(p.z, .6, D - .6);
+  // keep out of the bench
+  const bx = W/2, bz = D/2;
+  if (Math.abs(p.x - bx) < 1.2 && Math.abs(p.z - bz) < .6) p.z = p.z < bz ? bz - .6 : bz + .6;
+  return p;
+}
+function applyCam() {
+  camera.position.copy(pos);
+  const dir = new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch));
+  camera.lookAt(pos.clone().add(dir));
+}
+function yawTo(v) { return Math.atan2(-v.x, -v.z); }
+function shortest(a, b) { let d = b - a; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return a + d; }
+
+function focusPainting(i) {
+  const a = ART[i], m = paintings.find(p => p.userData.i === i && p.geometry.type === 'BoxGeometry');
+  const fr = wallFrame(a.wall);
+  const portrait = camera.aspect < 1;
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), th = tv * camera.aspect;
+  const dist = Math.max(1.3, a.h / (0.62 * tv * 2) * (portrait ? 1 : 1.25), a.w / (0.78 * th * 2));
+  const p = m.position.clone().addScaledVector(fr.n, dist); p.y = EYE;
+  clampPos(p);
+  const look = m.position.clone().sub(p);
+  target = { p, yaw: shortest(yaw, yawTo(new THREE.Vector3(look.x, 0, look.z))), pitch: Math.atan2(CENTRE - EYE, Math.hypot(look.x, look.z)) - (portrait ? 0.16 : 0.04) };
+  showCard(i);
+}
+
+// pointer: drag to look, tap to walk / select
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null, dragging = false;
+const el = renderer.domElement;
+el.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, yaw, pitch }; dragging = false; el.setPointerCapture(e.pointerId); });
+el.addEventListener('pointermove', e => {
+  if (!down) { hover(e); return; }
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (Math.hypot(dx, dy) > 6) dragging = true;
+  if (dragging) { target = null; stopTour(); yaw = down.yaw + dx * .004; pitch = THREE.MathUtils.clamp(down.pitch + dy * .003, -.9, .9); }
+});
+el.addEventListener('pointerup', e => {
+  if (!dragging) click(e);
+  down = null; dragging = false;
+});
+function pick(e) {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects([...paintings, floor, ...scene.children.filter(o => o.name === 'wall')], false)[0];
+}
+function hover(e) { const h = pick(e); el.style.cursor = h && (h.object.userData.i !== undefined || h.object === floor) ? 'pointer' : 'grab'; }
+function click(e) {
+  const h = pick(e); if (!h) return;
+  hideHint();
+  if (h.object.userData.i !== undefined) { stopTour(); focusPainting(h.object.userData.i); return; }
+  if (h.object === floor) {
+    stopTour(); hideCard();
+    const p = clampPos(new THREE.Vector3(h.point.x, EYE, h.point.z));
+    target = { p, yaw, pitch: THREE.MathUtils.lerp(pitch, -0.02, .5) };
+  }
+}
+// keyboard
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase())) { target = null; stopTour(); hideHint(); } if (e.key === 'Escape') hideCard(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+// wheel = walk forward/back
+el.addEventListener('wheel', e => { e.preventDefault(); target = null; stopTour(); const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); clampPos(pos.addScaledVector(f, -e.deltaY * .004)); }, { passive:false });
+
+// ---------- UI ----------
+const card = document.getElementById('card');
+let current = -1;
+function showCard(i) {
+  current = i; const a = ART[i];
+  document.getElementById('cTitle').textContent = a.t;
+  document.getElementById('cMeta').textContent = '2026 · Oil and mixed media on canvas';
+  document.getElementById('cSize').textContent = a.size;
+  document.getElementById('cArtsy').href = '../../' + a.slug + '.html';
+  document.getElementById('cPrice').textContent = (a.w * a.h > .5 ? '32,000' : '19,000') + ' AUD';
+  document.getElementById('cEnq').href = 'mailto:info@kincontemporary.com?subject=' + encodeURIComponent('Enquiry: ' + a.t + ' – Alfonso Borghi');
+  card.classList.add('on'); document.body.classList.add('carded');
+}
+function hideCard() { card.classList.remove('on'); document.body.classList.remove('carded'); current = -1; }
+document.getElementById('cClose').onclick = () => { stopTour(); hideCard(); };
+function step(d) { const k = TOUR.indexOf(current); focusPainting(TOUR[(k + d + TOUR.length) % TOUR.length]); }
+document.getElementById('cNext').onclick = () => { stopTour(); step(1); };
+document.getElementById('cPrev').onclick = () => { stopTour(); step(-1); };
+const hint = document.getElementById('hint');
+if (matchMedia('(pointer:coarse)').matches) hint.textContent = 'Drag to look · Tap the floor to walk · Tap a painting';
+function hideHint() { hint.style.opacity = 0; }
+
+// guided tour
+let touring = false, tourK = 0, tourTimer = null;
+const tourBtn = document.getElementById('tourBtn');
+function startTour() { touring = true; tourBtn.textContent = 'Stop tour'; hideHint(); tourK = 0; nextStop(); }
+function nextStop() { if (!touring) return; focusPainting(TOUR[tourK % TOUR.length]); tourK++; tourTimer = setTimeout(nextStop, 7000); }
+function stopTour() { if (!touring) return; touring = false; clearTimeout(tourTimer); tourBtn.textContent = 'Start tour'; }
+tourBtn.onclick = () => touring ? stopTour() : startTour();
+
+document.getElementById('enter').onclick = () => {
+  const l = document.getElementById('loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 800);
+  setTimeout(hideHint, 9000);
+};
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), .05);
+  const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const sp = 2.2 * dt;
+  if (keys['w'] || keys['arrowup']) pos.addScaledVector(f, sp);
+  if (keys['s'] || keys['arrowdown']) pos.addScaledVector(f, -sp);
+  if (keys['a']) pos.addScaledVector(r, -sp);
+  if (keys['d']) pos.addScaledVector(r, sp);
+  if (keys['arrowleft']) yaw += 1.6 * dt;
+  if (keys['arrowright']) yaw -= 1.6 * dt;
+  clampPos(pos);
+  if (target) {
+    const k = 1 - Math.pow(.025, dt);
+    pos.lerp(target.p, k); yaw += (target.yaw - yaw) * k; pitch += (target.pitch - pitch) * k;
+    if (pos.distanceTo(target.p) < .005 && Math.abs(target.yaw - yaw) < .002) target = null;
+  }
+  applyCam();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+if (REC) record(); else tick();
+async function record() {
+  document.getElementById('loader').remove(); document.getElementById('hint').remove();
+  document.getElementById('top').remove(); document.getElementById('tourbar').remove();
+  renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false);
+  renderer.domElement.style.width = '100vw'; renderer.domElement.style.height = 'auto';
+  camera.fov = 58; camera.aspect = 16/9; camera.updateProjectionMatrix();
+  while (!texturesReady) await new Promise(r => setTimeout(r, 200));
+  await new Promise(r => setTimeout(r, 500));
+  const V = (x, z, y = EYE) => new THREE.Vector3(x, y, z);
+  // camera stops: [position, look-at point]
+  const P = [V(3.67, 1.5), V(3.0, 3.6), V(2.5, 5.1), V(2.2, 4.4), V(2.6, 3.0), V(3.67, 2.6), V(4.7, 3.0), V(4.9, 4.3), V(3.6, 5.0), V(2.75, 5.75)];
+  const L = [V(3.7, 7.5, 1.6), V(2.6, 7.5, 1.6), V(2.1, 7.5, 1.55), V(0, 5.7, 1.55), V(0, 2.4, 1.55), V(3.675, 0, 1.55), V(7.35, 2.6, 1.55), V(7.35, 5.0, 1.55), V(3.0, 7.5, 1.6), V(2.1, 7.5, 1.58)];
+  const pc = new THREE.CatmullRomCurve3(P, false, 'centripetal'), lc = new THREE.CatmullRomCurve3(L, false, 'centripetal');
+  const FPS = 30, SECS = 34, N = FPS * SECS, port = REC;
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  for (let i = 0; i < N; i++) {
+    const u = THREE.MathUtils.lerp(0, 1, ease(i / (N - 1)) * .15 + (i / (N - 1)) * .85);
+    camera.position.copy(pc.getPoint(u)); camera.lookAt(lc.getPoint(u));
+    renderer.render(scene, camera);
+    const blob = await new Promise(r => renderer.domElement.toBlob(r, 'image/jpeg', .93));
+    await fetch(`http://localhost:${port}/frame/${String(i).padStart(4, '0')}`, { method:'POST', body: blob });
+    document.title = `rec ${i + 1}/${N}`;
+  }
+  document.title = 'rec done';
+}
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.fov = innerWidth < innerHeight ? 74 : 62; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>

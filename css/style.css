@@ -7007,3 +7007,49 @@ input {
     }
 
 }
+/* =========================================================
+   HOMEPAGE — CURRENT EXHIBITION AT THE TOP
+========================================================= */
+
+.exhibition.exhibition-top {
+    margin-top: 0;
+}
+
+.exhibition-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.exhibition-text .exhibition-actions a {
+    margin-top: 0;
+    min-width: 260px;
+    text-align: center;
+}
+
+.exhibition-text a.exhibition-button-secondary {
+    background: transparent;
+    color: #000;
+    box-shadow: inset 0 0 0 1px #000;
+}
+
+.exhibition-text a.exhibition-button-secondary:hover {
+    background: #000;
+    color: #fff;
+}
+
+@media (max-width: 900px) {
+    .exhibition.exhibition-top {
+        margin-top: 0;
+    }
+
+    .exhibition-actions {
+        align-items: stretch;
+    }
+
+    .exhibition-text .exhibition-actions a {
+        min-width: 0;
+    }
+}
