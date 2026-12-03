@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AR test · The Road Not Taken · choose the light</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; color:#111; background:#fafafa; }
+  header { padding:28px 16px 8px; text-align:center; }
+  h1 { font-size:13px; letter-spacing:.3em; margin:0 0 6px; }
+  header p { font-size:13px; color:#666; margin:0 auto; max-width:560px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; padding:20px 16px 40px; max-width:1040px; margin:0 auto; }
+  .card { background:#fff; border:1px solid #ddd; }
+  .card h2 { font-size:12px; letter-spacing:.24em; margin:16px 16px 4px; }
+  .card p { font-size:13px; color:#555; margin:0 16px 12px; }
+  model-viewer { width:100%; height:380px; background:#ece9e3; }
+  .night model-viewer { background:#141210; }
+  button { display:block; width:calc(100% - 32px); margin:12px 16px 16px; padding:15px 10px; font:600 11px/1 inherit; letter-spacing:.16em; border:0; background:#111; color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE ROAD NOT TAKEN · AR TEST</h1>
+  <p>Choose how you want to see it, then tap “View on your wall”. Each option opens the lightbox already in that state — to compare, close AR and open another.</p>
+</header>
+<div class="grid">
+  <section class="card"><h2>LIGHT OFF</h2><p>As it hangs when switched off.</p>
+    <model-viewer id="mv-off" src="rnt-off.glb" ios-src="rnt-off.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed" camera-controls camera-orbit="-18deg 82deg 1.6m" alt="Light off"></model-viewer>
+    <button type="button" data-ar="mv-off">VIEW ON YOUR WALL</button></section>
+  <section class="card"><h2>ON · DAYLIGHT</h2><p>Switched on in a bright room.</p>
+    <model-viewer id="mv-day" src="rnt-day.glb" ios-src="rnt-day.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed" camera-controls camera-orbit="-18deg 82deg 1.6m" alt="On, daylight"></model-viewer>
+    <button type="button" data-ar="mv-day">VIEW ON YOUR WALL</button></section>
+  <section class="card night"><h2>ON · EVENING</h2><p>Switched on in a dim room, with glow on the wall.</p>
+    <model-viewer id="mv-night" src="rnt-night.glb" ios-src="rnt-night.usdz" ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed" camera-controls camera-orbit="-18deg 82deg 2.2m" exposure="0.7" alt="On, evening"></model-viewer>
+    <button type="button" data-ar="mv-night">VIEW ON YOUR WALL</button></section>
+</div>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script>
+  document.querySelectorAll('[data-ar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mv = document.getElementById(b.dataset.ar);
+      if (mv.canActivateAR) { mv.activateAR(); return; }
+      var a = document.createElement('a'); a.rel = 'ar'; a.href = mv.getAttribute('ios-src');
+      a.appendChild(document.createElement('img')); a.click();
+    });
+  });
+</script>
+</body>
+</html>

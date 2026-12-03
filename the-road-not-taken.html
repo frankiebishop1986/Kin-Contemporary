@@ -52,11 +52,6 @@
     >
     <link rel="stylesheet" href="css/kin-extras.css?v=3">
     <link rel="stylesheet" href="css/ar-view.css?v=5">
-    <style>
-        /* lightbox: light switch shown only inside Android AR (WebXR) */
-        .ar-light-toggle { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); padding:16px 26px; border:0; background:rgba(17,17,17,.82); color:#fff; font:600 11px/1 inherit; letter-spacing:.16em; }
-        model-viewer:not([ar-status="session-started"]) .ar-light-toggle { display:none; }
-    </style>
 
 
     <!-- FONT AWESOME -->
@@ -508,7 +503,7 @@
                         PURCHASE
                     </button>
 
-                    <!-- VIEW ON YOUR WALL (AR) — lightbox: opens switched off, tap the artwork to switch the light -->
+                    <!-- VIEW ON YOUR WALL (AR) — lightbox: choose light off / on in daylight / on in the evening -->
 
                     <div class="ar-view" data-ar-base="ar/the-road-not-taken">
 
@@ -519,18 +514,15 @@
 
                         <model-viewer
                             class="ar-model"
-                            src="ar/the-road-not-taken-day.glb"
-                            ios-src="ar/the-road-not-taken-day.usdz"
+                            src="ar/the-road-not-taken-off.glb"
+                            ios-src="ar/the-road-not-taken-off.usdz"
                             ar
                             ar-modes="webxr scene-viewer quick-look"
                             ar-placement="wall"
                             ar-scale="fixed"
-                            variant-name="off"
                             loading="lazy"
                             alt="The Road Not Taken by Alessandro D'Aquila, shown at its real size on your wall"
-                        >
-                            <button type="button" class="ar-light-toggle">LIGHT ON / OFF</button>
-                        </model-viewer>
+                        ></model-viewer>
 
                     </div>
 
@@ -997,45 +989,34 @@
         <div class="ar-modal-box" role="dialog" aria-modal="true" aria-labelledby="ar-modal-title">
             <button type="button" class="ar-modal-close" aria-label="Close">&times;</button>
             <p class="ar-modal-title" id="ar-modal-title">VIEW ON YOUR WALL</p>
-            <p class="ar-modal-sub">Choose the light in your room</p>
+            <p class="ar-modal-sub">Choose how to see it</p>
             <div class="ar-frames ar-frames-thin" role="radiogroup" aria-label="Light" style="--art-w:31px; --art-h:72px;">
-                <button type="button" class="ar-frame is-active" role="radio" aria-checked="true" data-frame="day">
+                <button type="button" class="ar-frame is-active" role="radio" aria-checked="true" data-frame="off">
+                    <span class="ar-frame-art ar-frame-none"><img src="images/the-road-not-taken-ar-off.jpg" alt=""></span>
+                    <span class="ar-frame-name">Light off</span>
+                </button>
+                <button type="button" class="ar-frame" role="radio" aria-checked="false" data-frame="day">
                     <span class="ar-frame-art ar-frame-none"><img src="images/the-road-not-taken-ar-day.jpg" alt=""></span>
-                    <span class="ar-frame-name">Daylight</span>
+                    <span class="ar-frame-name">On &middot; Daylight</span>
                 </button>
                 <button type="button" class="ar-frame" role="radio" aria-checked="false" data-frame="night">
                     <span class="ar-frame-art ar-frame-none"><img src="images/the-road-not-taken-ar-night.jpg" alt=""></span>
-                    <span class="ar-frame-name">Evening</span>
+                    <span class="ar-frame-name">On &middot; Evening</span>
                 </button>
             </div>
             <div class="ar-on-phone">
                 <button type="button" class="ar-launch">VIEW ON YOUR WALL</button>
-                <p class="ar-modal-text">Shown at its real size, 70 × 30 × 10 cm. It opens switched off: tap the artwork on your wall to turn the light on and off.</p>
+                <p class="ar-modal-text">Shown at its real size, 70 × 30 × 10 cm. To compare, close the view and choose another option.</p>
             </div>
             <div class="ar-on-desktop">
                 <div class="ar-qr"></div>
-                <p class="ar-modal-text">Scan with your phone camera to see this work on your wall at its real size, then tap it to switch the light on and off.</p>
+                <p class="ar-modal-text">Scan with your phone camera to see this work on your wall, at its real size.</p>
             </div>
         </div>
     </div>
     <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="js/ar-view.js?v=3"></script>
-    <script>
-        // lightbox: switch the light inside Android AR; always start switched off
-        (function () {
-            var mv = document.querySelector('.ar-view model-viewer');
-            var btn = mv && mv.querySelector('.ar-light-toggle');
-            if (!mv || !btn) return;
-            btn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                mv.variantName = (mv.variantName === 'on') ? 'off' : 'on';
-            });
-            mv.addEventListener('ar-status', function (e) {
-                if (e.detail.status === 'not-presenting') mv.variantName = 'off';
-            });
-        })();
-    </script>
 </body>
 
 </html>
