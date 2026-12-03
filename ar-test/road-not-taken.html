@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AR test · The Road Not Taken</title>
+<style>
+  :root { --ink:#111; --line:#ddd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); background:#fafafa; }
+  header { padding:28px 16px 8px; text-align:center; }
+  h1 { font-size:13px; letter-spacing:.3em; margin:0 0 6px; }
+  header p { font-size:13px; color:#666; margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px; padding:20px 16px 40px; max-width:980px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--line); }
+  .card h2 { font-size:12px; letter-spacing:.24em; margin:16px 16px 4px; }
+  .card p { font-size:13px; color:#555; margin:0 16px 12px; line-height:1.5; }
+  model-viewer { width:100%; height:440px; }
+  .day model-viewer { background:#ece9e3; }
+  .night model-viewer { background:#141210; }
+  .row { display:flex; gap:10px; padding:12px 16px 16px; }
+  button { flex:1; padding:15px 10px; font:600 11px/1 inherit; letter-spacing:.16em; border:1px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+  button.solid { background:var(--ink); color:#fff; }
+  model-viewer:not([ar-status="session-started"]) .ar-toggle { display:none; }
+  .ar-toggle { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); flex:none; padding:16px 26px; background:rgba(17,17,17,.82); color:#fff; border:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE ROAD NOT TAKEN · AR TEST</h1>
+  <p>Alessandro D'Aquila · illuminated lightbox, 70 × 30 × 10 cm · opens switched off — tap the artwork on your wall to switch the light on and off</p>
+</header>
+<div class="grid">
+  <section class="card day">
+    <h2>DAY VERSION</h2>
+    <p>For a bright room: softer light, faint glow on the wall.</p>
+    <model-viewer id="mv-day" src="road-not-taken-day.glb" ios-src="road-not-taken-day.usdz"
+      ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
+      camera-controls camera-orbit="-18deg 82deg 1.6m" exposure="1" shadow-intensity="0"
+      variant-name="off" alt="The Road Not Taken, day version">
+      <button slot="ar-button" style="display:none"></button>
+      <button class="ar-toggle" type="button" data-toggle>LIGHT ON / OFF</button>
+    </model-viewer>
+    <div class="row">
+      <button type="button" data-toggle-for="mv-day">LIGHT ON / OFF</button>
+      <button type="button" class="solid" data-ar-for="mv-day">VIEW ON YOUR WALL</button>
+    </div>
+  </section>
+  <section class="card night">
+    <h2>NIGHT VERSION</h2>
+    <p>For a dim room or evening: full glow and a warm halo on the wall.</p>
+    <model-viewer id="mv-night" src="road-not-taken-night.glb" ios-src="road-not-taken-night.usdz"
+      ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
+      camera-controls camera-orbit="-18deg 82deg 1.6m" exposure="0.7" shadow-intensity="0"
+      variant-name="off" alt="The Road Not Taken, night version">
+      <button slot="ar-button" style="display:none"></button>
+      <button class="ar-toggle" type="button" data-toggle>LIGHT ON / OFF</button>
+    </model-viewer>
+    <div class="row">
+      <button type="button" data-toggle-for="mv-night">LIGHT ON / OFF</button>
+      <button type="button" class="solid" data-ar-for="mv-night">VIEW ON YOUR WALL</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script>
+  function toggle(mv) { mv.variantName = (mv.variantName === 'on') ? 'off' : 'on'; }
+  document.querySelectorAll('[data-toggle-for]').forEach(function (b) {
+    b.addEventListener('click', function () { toggle(document.getElementById(b.dataset.toggleFor)); });
+  });
+  // the on-screen button inside AR (Android, Chrome WebXR)
+  document.querySelectorAll('model-viewer [data-toggle]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); toggle(b.closest('model-viewer')); });
+  });
+  document.querySelectorAll('[data-ar-for]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mv = document.getElementById(b.dataset.arFor);
+      mv.variantName = 'off';
+      if (mv.canActivateAR) { mv.activateAR(); return; }
+      // iPhone: Safari opens a rel="ar" link straight in AR Quick Look (taps toggle the light there)
+      var a = document.createElement('a'); a.rel = 'ar'; a.href = mv.getAttribute('ios-src');
+      a.appendChild(document.createElement('img')); a.click();
+    });
+  });
+</script>
+</body>
+</html>
