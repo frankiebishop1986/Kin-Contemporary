@@ -1651,6 +1651,14 @@ document.addEventListener("DOMContentLoaded", function () {
             url: "kelly-malkin.html",
             keywords:
                 "kelly malkin artist painting paintings oil for lili'o lilio lillio hawaii"
+        },
+
+        {
+            title: "Alina Zorkina",
+            type: "Artist",
+            url: "alina-zorkina.html",
+            keywords:
+                "alina zorkina artist painting paintings abstract acrylic oil stick byron bay ukraine the whale and the rooster long road home siesta room with the view"
         }
 
     ];
