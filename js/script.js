@@ -1659,6 +1659,14 @@ document.addEventListener("DOMContentLoaded", function () {
             url: "alina-zorkina.html",
             keywords:
                 "alina zorkina artist painting paintings abstract acrylic oil stick byron bay ukraine the whale and the rooster long road home siesta room with the view"
+        },
+
+        {
+            title: "Katie Pink",
+            type: "Artist",
+            url: "katie-pink.html",
+            keywords:
+                "katie pink artist painting paintings mixed media sculpture northern rivers bundjalung new zealand bubblegum bruises three little bruises gold around the wounds icing the wound pretty mess soft poison pink tracks soft serve"
         }
 
     ];
