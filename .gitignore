@@ -1,0 +1,3 @@
+# macOS metadata files (FEDE HD is ExFAT, so macOS creates ._ companions)
+._*
+.DS_Store
