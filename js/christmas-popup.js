@@ -1,7 +1,7 @@
 /* =========================================================
    KIN — CHRISTMAS GIFT POPUP
    Shows "Something worth unwrapping" once every 24 hours per
-   visitor, until the end of Christmas Day (Sydney time).
+   visitor, until 31 Dec 2026 (off from 1 Jan, Sydney time).
    One of three artworks is picked at random on each showing.
 
    Preview without waiting:  any page + ?popup=force
@@ -16,7 +16,7 @@
     var SHOP = "https://kin-contemporary.myshopify.com/collections/";
 
     var CONFIG = {
-        endsAt: Date.parse("2026-12-26T00:00:00+11:00"),   // end of 25 Dec, Sydney
+        endsAt: Date.parse("2027-01-01T00:00:00+11:00"),   // off from 1 Jan 2027, Sydney
         everyHours: 24,
         delayMs: 6000,          // wait before showing...
         scrollShare: 0.35,      // ...or until a third of the page is read
