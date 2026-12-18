@@ -1,7 +1,9 @@
 /* =========================================================
    KIN — CHRISTMAS GIFT POPUP
-   Shows "Something worth unwrapping" once every 24 hours per
-   visitor, until 31 Dec 2026 (off from 1 Jan, Sydney time).
+   Shows "Something worth unwrapping" on a visitor's first page,
+   once more if they are still on the site (or come back) 5+
+   minutes later, then not again until 24 hours after the first
+   showing. Runs until 31 Dec 2026 (off from 1 Jan, Sydney time).
    One of three artworks is picked at random on each showing.
 
    Preview without waiting:  any page + ?popup=force
@@ -17,7 +19,9 @@
 
     var CONFIG = {
         endsAt: Date.parse("2027-01-01T00:00:00+11:00"),   // off from 1 Jan 2027, Sydney
-        everyHours: 24,
+        everyHours: 24,         // a new cycle starts 24 h after the first showing
+        secondAfterMin: 5,      // second showing allowed 5 min after the first
+        maxPerCycle: 2,
         delayMs: 6000,          // wait before showing...
         scrollShare: 0.35,      // ...or until a third of the page is read
         layout: "split",
@@ -54,21 +58,35 @@
     var forced = params.get("popup") === "force";
 
 
+    // showings in the current 24-hour cycle (older versions stored one number)
+    function readShows() {
+        try {
+            var raw = localStorage.getItem(CONFIG.storageKey);
+            if (!raw) return [];
+            var list = raw.charAt(0) === "[" ? JSON.parse(raw) : [Number(raw)];
+            return list.filter(function (t) { return typeof t === "number" && t > 0; }).sort(function (a, b) { return a - b; });
+        } catch (e) {
+            return [];
+        }
+    }
+
     function shouldShow() {
         if (forced) return true;
         if (params.get("popup") === "off") return false;
         if (Date.now() >= CONFIG.endsAt) return false;
-        try {
-            var last = Number(localStorage.getItem(CONFIG.storageKey) || 0);
-            return Date.now() - last >= CONFIG.everyHours * 3600 * 1000;
-        } catch (e) {
-            return false;
-        }
+        try { localStorage.setItem("kin-storage-test", "1"); } catch (e) { return false; }
+        var shows = readShows(), now = Date.now();
+        if (!shows.length || now - shows[0] >= CONFIG.everyHours * 3600000) return true;          // new cycle
+        if (shows.length >= CONFIG.maxPerCycle) return false;                                         // already shown twice
+        return now - shows[shows.length - 1] >= CONFIG.secondAfterMin * 60000;                        // second time, 5+ min later
     }
 
     function remember() {
         if (forced) return;
-        try { localStorage.setItem(CONFIG.storageKey, String(Date.now())); } catch (e) {}
+        var shows = readShows(), now = Date.now();
+        if (!shows.length || now - shows[0] >= CONFIG.everyHours * 3600000) shows = [];
+        shows.push(now);
+        try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(shows)); } catch (e) {}
     }
 
 
