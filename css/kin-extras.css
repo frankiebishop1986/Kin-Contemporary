@@ -368,3 +368,51 @@
     .artist-page-cta-section { padding: 28px 20px 8px; margin-bottom: 20px; }
     .artist-page-cta-section .artist-page-cta { flex-direction: column; align-items: stretch; }
 }
+
+/* =========================================================
+   HOMEPAGE LAYOUT (Dec 2026)
+   - artists: intro on top, 10 artists as 5 + 5 (no lone card)
+   - phones: two per row for artists and available works
+   - tighter gaps between sections
+   ========================================================= */
+.editorial-artists {
+    grid-template-columns: 1fr;
+    gap: 46px;
+    margin-bottom: 130px;
+}
+.artists-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 60px;
+}
+.artists-intro h2 { grid-column: 1 / -1; margin-bottom: 18px; }
+.artists-intro p { max-width: 620px; margin-bottom: 0; }
+.artists-intro .text-link { justify-self: end; }
+.editorial-artist-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 40px;
+    row-gap: 70px;
+}
+.hero { margin-bottom: 130px; }
+.available-works { margin-bottom: 120px; }
+
+@media (max-width: 1100px) {
+    .editorial-artist-grid { column-gap: 24px; row-gap: 56px; }
+}
+@media (max-width: 900px) {
+    .editorial-artists { margin-bottom: 100px; }
+    .artists-intro { grid-template-columns: 1fr; row-gap: 22px; }
+    .artists-intro .text-link { justify-self: start; }
+    .editorial-artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 40px; }
+    .hero { margin-bottom: 100px; }
+    .available-works { margin-bottom: 100px; }
+}
+@media (max-width: 600px) {
+    .editorial-artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; row-gap: 32px; }
+    .editorial-artist-card h3 { margin-top: 10px; font-size: 14px; }
+    .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 14px; }
+    .works-grid .work-card img { height: auto; aspect-ratio: 4 / 5; margin-bottom: 12px; }
+    .works-grid .work-card h3 { font-size: 13px; }
+    .works-grid .work-card p, .works-grid .work-card span { font-size: 13px; }
+}
