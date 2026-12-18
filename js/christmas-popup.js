@@ -75,9 +75,9 @@
     var CSS = `
 .kxp-backdrop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,20,20,.55);opacity:0;transition:opacity .45s ease}
 .kxp-backdrop.is-open{opacity:1}
-.kxp{position:relative;display:flex;width:min(920px,100%);max-height:calc(100vh - 48px);background:#fff;color:#111;font-family:"Inter",sans-serif;overflow:hidden;transform:translateY(14px);transition:transform .45s ease}
+.kxp{position:relative;display:flex;width:min(1000px,100%);max-height:calc(100vh - 48px);background:#fff;color:#111;font-family:"Inter",sans-serif;overflow:hidden;transform:translateY(14px);transition:transform .45s ease}
 .kxp-backdrop.is-open .kxp{transform:none}
-.kxp-text{flex:1 1 50%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:56px 48px}
+.kxp-text{flex:1 1 44%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:48px 40px}
 .kxp-logo{width:46px;margin-bottom:28px}
 .kxp-kicker{font-size:11px;font-weight:500;letter-spacing:4px;text-transform:uppercase;margin:0 0 18px}
 .kxp-title{font-size:38px;line-height:1.08;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:0}
@@ -93,9 +93,9 @@
 .kxp-row .kxp-btn{flex:1}
 .kxp-no{margin-top:22px;background:none;border:0;font:inherit;font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#777;cursor:pointer}
 .kxp-no:hover{color:#111}
-.kxp-media{position:relative;flex:1 1 50%;min-height:460px;background:#f4f2ef}
-.kxp-media img{position:absolute;inset:28px 28px 52px;width:calc(100% - 56px);height:calc(100% - 80px);object-fit:contain}
-.kxp-caption{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:11px;letter-spacing:.5px;color:#555;text-decoration:none}
+.kxp-media{position:relative;flex:1 1 56%;min-height:520px;background:#f4f2ef}
+.kxp-media img{position:absolute;inset:18px 18px 42px;width:calc(100% - 36px);height:calc(100% - 60px);object-fit:contain}
+.kxp-caption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;letter-spacing:.5px;color:#555;text-decoration:none}
 .kxp-caption:hover{color:#111}
 .kxp-caption em{font-style:italic}
 .kxp-close{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);cursor:pointer;font-size:0}
@@ -117,16 +117,28 @@
 .kxp--corner .kxp-btn{padding:12px 10px;letter-spacing:2px}
 .kxp--corner .kxp-no{margin-top:14px}
 
-@media (max-width:720px){
-  .kxp{flex-direction:column-reverse;max-height:calc(100vh - 32px);overflow-y:auto}
-  .kxp-backdrop{padding:16px}
-  .kxp-media{flex:none;min-height:0;height:38vh;border-left:0;border-bottom:1px solid #eee}
-  .kxp-media img{inset:16px 16px 40px;width:calc(100% - 32px);height:calc(100% - 56px)}
-  .kxp-caption{bottom:12px}
-  .kxp-text{padding:30px 22px 26px}
-  .kxp-logo,.kxp-sub{display:none}
-  .kxp-title{font-size:28px}
-  .kxp-rule{margin:18px auto}
+/* tablets and narrow windows: stay side by side, tighter text */
+@media (max-width:900px){
+  .kxp-text{flex-basis:46%;padding:34px 24px}
+  .kxp-logo{display:none}
+  .kxp-title{font-size:26px}
+  .kxp-rule{margin:16px auto}
+  .kxp-sub{font-size:14px;margin-bottom:18px}
+  .kxp-btn{letter-spacing:2px;padding:14px 10px}
+  .kxp-media{min-height:440px}
+}
+/* phones: painting on top, as large as the screen allows */
+@media (max-width:560px){
+  .kxp{flex-direction:column-reverse;max-height:calc(100vh - 24px);overflow-y:auto}
+  .kxp-backdrop{padding:12px}
+  .kxp-media{flex:none;min-height:0;height:46vh}
+  .kxp-media img{inset:12px 12px 34px;width:calc(100% - 24px);height:calc(100% - 46px)}
+  .kxp-caption{bottom:10px}
+  .kxp-text{padding:20px 20px 16px}
+  .kxp-kicker{margin-bottom:10px;font-size:10px}
+  .kxp-title{font-size:22px;margin-bottom:16px}
+  .kxp-rule,.kxp-sub{display:none}
+  .kxp-no{margin-top:12px}
   .kxp-backdrop--corner{inset:auto 12px 12px 12px}
   .kxp--corner{width:auto}
 }
